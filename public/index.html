@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>��� Plateforme d'exercices Go</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #00d4ff 0%, #5b86e5 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .student-info { background: #f8f9ff; padding: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label { font-weight: 600; color: #333; margin-bottom: 8px; font-size: 1.1rem; }
+        .input-group input { padding: 15px; border: 2px solid #e1e8ff; border-radius: 12px; font-size: 1rem; transition: all 0.3s ease; }
+        .input-group input:focus { outline: none; border-color: #5b86e5; box-shadow: 0 0 0 3px rgba(91, 134, 229, 0.1); }
+        .exercise-selection { padding: 30px; }
+        .exercise-selection h2 { color: #333; margin-bottom: 20px; font-size: 1.8rem; text-align: center; }
+        .exercise-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .exercise-card { border: 2px solid #e1e8ff; border-radius: 15px; padding: 25px; cursor: pointer; transition: all 0.3s ease; background: #ffffff; }
+        .exercise-card:hover { border-color: #5b86e5; transform: translateY(-5px); box-shadow: 0 10px 30px rgba(91, 134, 229, 0.2); }
+        .exercise-card.selected { border-color: #00d4ff; background: #e6f7ff; }
+        .exercise-card h3 { color: #333; margin-bottom: 15px; font-size: 1.3rem; }
+        .exercise-card p { color: #666; line-height: 1.6; }
+        .difficulty { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-top: 10px; }
+        .difficulty.facile { background: #d4edda; color: #155724; }
+        .difficulty.moyen { background: #fff3cd; color: #856404; }
+        .difficulty.difficile { background: #f8d7da; color: #721c24; }
+        .code-section { padding: 30px; background: #f8f9ff; display: none; }
+        .code-section.active { display: block; }
+        .exercise-statement { background: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; border-left: 5px solid #00d4ff; }
+        .exercise-statement h3 { color: #333; margin-bottom: 15px; font-size: 1.5rem; }
+        .code-editor-container { background: #1e1e1e; border-radius: 15px; overflow: hidden; }
+        .code-editor-header { background: #2d2d30; padding: 15px 20px; color: #cccccc; font-size: 0.9rem; }
+        textarea { width: 100%; height: 400px; background: #1e1e1e; color: #d4d4d4; border: none; padding: 20px; font-family: 'Courier New', monospace; font-size: 14px; resize: vertical; outline: none; }
+        .button-container { display: flex; gap: 15px; margin-top: 25px; justify-content: center; }
+        .btn { padding: 15px 30px; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary { background: linear-gradient(135deg, #00d4ff 0%, #5b86e5 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(91, 134, 229, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .admin-panel { background: #f0f2f5; padding: 30px; display: none; }
+        .admin-panel.active { display: block; }
+        .submissions-list { background: white; border-radius: 15px; padding: 20px; }
+        .submission-item { padding: 15px; border: 1px solid #e1e8ff; border-radius: 10px; margin-bottom: 15px; background: #f8f9ff; }
+        .submission-header { font-weight: 600; color: #333; margin-bottom: 10px; }
+        .submission-preview { font-family: monospace; background: #1e1e1e; color: #d4d4d4; padding: 10px; border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; max-height: 150px; overflow-y: auto; }
+        @media (max-width: 768px) { .student-info { grid-template-columns: 1fr; } .exercise-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>��� Plateforme d'exercices Go</h1>
+            <p>Apprenez le langage Go avec des exercices pratiques</p>
+        </div>
+
+        <div class="student-info">
+            <div class="input-group">
+                <label for="firstName">Prénom</label>
+                <input type="text" id="firstName" placeholder="Votre prénom">
+            </div>
+            <div class="input-group">
+                <label for="lastName">Nom</label>
+                <input type="text" id="lastName" placeholder="Votre nom">
+            </div>
+        </div>
+
+        <div class="exercise-selection">
+            <h2>Choisissez votre exercice</h2>
+            <div class="exercise-grid">
+                <div class="exercise-card" data-exercise="hello">
+                    <h3>Hello World</h3>
+                    <p>Créez votre premier programme Go qui affiche "Hello, World!" à l'écran.</p>
+                    <span class="difficulty facile">Facile</span>
+                </div>
+                <div class="exercise-card" data-exercise="variables">
+                    <h3>Variables et types</h3>
+                    <p>Apprenez à déclarer et utiliser différents types de variables en Go.</p>
+                    <span class="difficulty facile">Facile</span>
+                </div>
+                <div class="exercise-card" data-exercise="loops">
+                    <h3>Boucles</h3>
+                    <p>Maîtrisez les boucles for et leurs différentes variantes en Go.</p>
+                    <span class="difficulty moyen">Moyen</span>
+                </div>
+                <div class="exercise-card" data-exercise="functions">
+                    <h3>Fonctions</h3>
+                    <p>Créez et utilisez des fonctions avec paramètres et valeurs de retour.</p>
+                    <span class="difficulty moyen">Moyen</span>
+                </div>
+                <div class="exercise-card" data-exercise="structs">
+                    <h3>Structures</h3>
+                    <p>Définissez et manipulez des structures de données personnalisées.</p>
+                    <span class="difficulty difficile">Difficile</span>
+                </div>
+                <div class="exercise-card" data-exercise="interfaces">
+                    <h3>Interfaces</h3>
+                    <p>Implémentez des interfaces pour créer du code flexible et réutilisable.</p>
+                    <span class="difficulty difficile">Difficile</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-section" id="codeSection">
+            <div class="exercise-statement" id="exerciseStatement">
+                <h3>Sélectionnez un exercice</h3>
+                <p>Choisissez un exercice ci-dessus pour commencer à coder.</p>
+            </div>
+
+            <div class="code-editor-container">
+                <div class="code-editor-header">main.go</div>
+                <textarea id="codeEditor" placeholder="// Écrivez votre code Go ici
+package main
+
+import &quot;fmt&quot;
+
+func main() {
+    // Votre code ici
+}"></textarea>
+            </div>
+
+            <div class="button-container">
+                <button class="btn btn-primary" onclick="submitCode()">Soumettre le code</button>
+                <button class="btn btn-secondary" onclick="showAdminPanel()">Voir les soumissions (Prof)</button>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="adminPanel">
+            <h2>�� Soumissions des élèves</h2>
+            <button class="btn btn-secondary" onclick="hideAdminPanel()" style="margin-bottom: 20px;">Retour aux exercices</button>
+            
+            <div style="text-align: center; margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px;">
+                <h3 style="color: white; margin-bottom: 15px;">��� Export des résultats</h3>
+                <button id="exportPdfButton" onclick="exportToPDFAndGitHub()" class="btn btn-primary">��� Générer PDF → GitHub</button>
+                <button onclick="exportSubmissions()" class="btn btn-secondary" style="margin-left: 15px;">��� Exporter CSV</button>
+            </div>
+            
+            <div class="submissions-list" id="submissionsList">
+                <p>Aucune soumission pour le moment.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const exercises = {
+            hello: {
+                title: "Hello World",
+                statement: `<h3>Exercice : Hello World</h3><p><strong>Objectif :</strong> Créez un programme Go qui affiche "Hello, World!" dans la console.</p><p><strong>Instructions :</strong></p><ul><li>Utilisez le package fmt pour l'affichage</li><li>La fonction main doit contenir l'instruction d'affichage</li><li>Le message exact à afficher est : "Hello, World!"</li></ul>`,
+                template: `package main
+
+import "fmt"
+
+func main() {
+    // Écrivez votre code ici
+}`
+            },
+            variables: {
+                title: "Variables et types",
+                statement: `<h3>Exercice : Variables et types</h3><p><strong>Objectif :</strong> Déclarez différents types de variables et affichez leurs valeurs.</p><p><strong>Instructions :</strong></p><ul><li>Créez une variable nom de type string avec votre prénom</li><li>Créez une variable age de type int avec votre âge</li><li>Créez une variable taille de type float64</li><li>Affichez toutes ces variables avec fmt.Printf</li></ul>`,
+                template: `package main
+
+import "fmt"
+
+func main() {
+    // Déclarez vos variables ici
+    
+    // Affichez les variables ici
+}`
+            },
+            loops: {
+                title: "Boucles",
+                statement: `<h3>Exercice : Boucles</h3><p><strong>Objectif :</strong> Utilisez différents types de boucles pour résoudre des problèmes.</p><p><strong>Instructions :</strong></p><ul><li>Affichez les nombres de 1 à 10 avec une boucle for</li><li>Calculez la somme des nombres de 1 à 100</li><li>Affichez les nombres pairs de 2 à 20</li></ul>`,
+                template: `package main
+
+import "fmt"
+
+func main() {
+    // Exercice 1: nombres de 1 à 10
+    
+    // Exercice 2: somme de 1 à 100
+    
+    // Exercice 3: nombres pairs de 2 à 20
+}`
+            },
+            functions: {
+                title: "Fonctions",
+                statement: `<h3>Exercice : Fonctions</h3><p><strong>Objectif :</strong> Créez et utilisez des fonctions personnalisées.</p><p><strong>Instructions :</strong></p><ul><li>Créez une fonction addition qui prend deux entiers et retourne leur somme</li><li>Créez une fonction estPair qui retourne true si un nombre est pair</li><li>Créez une fonction saluer qui prend un nom et affiche un message de salutation</li><li>Testez toutes vos fonctions dans main</li></ul>`,
+                template: `package main
+
+import "fmt"
+
+// Définissez vos fonctions ici
+
+func main() {
+    // Testez vos fonctions ici
+}`
+            },
+            structs: {
+                title: "Structures",
+                statement: `<h3>Exercice : Structures</h3><p><strong>Objectif :</strong> Définissez et utilisez des structures de données.</p><p><strong>Instructions :</strong></p><ul><li>Créez une structure Personne avec nom, prénom et âge</li><li>Créez une méthode SePresenter pour cette structure</li><li>Créez plusieurs instances de Personne</li><li>Affichez leurs informations</li></ul>`,
+                template: `package main
+
+import "fmt"
+
+// Définissez votre structure ici
+type Personne struct {
+    // Vos champs ici
+}
+
+// Définissez vos méthodes ici
+
+func main() {
+    // Créez et utilisez vos structures ici
+}`
+            },
+            interfaces: {
+                title: "Interfaces",
+                statement: `<h3>Exercice : Interfaces</h3><p><strong>Objectif :</strong> Implémentez et utilisez des interfaces.</p><p><strong>Instructions :</strong></p><ul><li>Créez une interface Animal avec une méthode Crier()</li><li>Implémentez cette interface pour Chat et Chien</li><li>Créez une fonction faireCrier qui accepte n'importe quel Animal</li><li>Testez votre code avec différents animaux</li></ul>`,
+                template: `package main
+
+import "fmt"
+
+// Définissez votre interface ici
+type Animal interface {
+    // Votre méthode ici
+}
+
+// Définissez vos types qui implémentent l'interface
+
+func main() {
+    // Testez vos implémentations ici
+}`
+            }
+        };
+
+        let currentExercise = null;
+        let submissions = JSON.parse(localStorage.getItem('submissions') || '[]');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.exercise-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const exerciseKey = this.dataset.exercise;
+                    selectExercise(exerciseKey);
+                });
+            });
+            displaySubmissions();
+        });
+
+        function selectExercise(exerciseKey) {
+            document.querySelectorAll('.exercise-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`[data-exercise="${exerciseKey}"]`).classList.add('selected');
+            currentExercise = exerciseKey;
+            const exercise = exercises[exerciseKey];
+            document.getElementById('exerciseStatement').innerHTML = exercise.statement;
+            document.getElementById('codeEditor').value = exercise.template;
+            document.getElementById('codeSection').classList.add('active');
+        }
+
+        function submitCode() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const code = document.getElementById('codeEditor').value.trim();
+
+            if (!firstName || !lastName) {
+                alert('Veuillez saisir votre prénom et nom.');
+                return;
+            }
+            if (!currentExercise) {
+                alert('Veuillez sélectionner un exercice.');
+                return;
+            }
+            if (!code) {
+                alert('Veuillez écrire votre code.');
+                return;
+            }
+
+            const submission = {
+                id: Date.now(),
+                firstName: firstName,
+                lastName: lastName,
+                exercise: currentExercise,
+                exerciseTitle: exercises[currentExercise].title,
+                code: code,
+                timestamp: new Date().toLocaleString('fr-FR')
+            };
+
+            submissions.push(submission);
+            localStorage.setItem('submissions', JSON.stringify(submissions));
+            alert(`Code soumis avec succès !\n\nÉlève: ${firstName} ${lastName}\nExercice: ${exercises[currentExercise].title}`);
+            displaySubmissions();
+        }
+
+        function showAdminPanel() {
+            document.getElementById('adminPanel').classList.add('active');
+            document.getElementById('codeSection').style.display = 'none';
+            displaySubmissions();
+        }
+
+        function hideAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('active');
+            if (currentExercise) {
+                document.getElementById('codeSection').style.display = 'block';
+            }
+        }
+
+        function displaySubmissions() {
+            const submissionsList = document.getElementById('submissionsList');
+            
+            if (submissions.length === 0) {
+                submissionsList.innerHTML = '<p style="text-align: center; color: #666;">Aucune soumission pour le moment.</p>';
+                return;
+            }
+
+            let html = '';
+            submissions.reverse().forEach(submission => {
+                html += `
+                    <div class="submission-item">
+                        <div class="submission-header">
+                            ��� <strong>${submission.firstName} ${submission.lastName}</strong> 
+                            | ��� ${submission.exerciseTitle} 
+                            | ⏰ ${submission.timestamp}
+                            <button onclick="deleteSubmission(${submission.id})" style="float: right; background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Supprimer</button>
+                        </div>
+                        <div class="submission-preview">${submission.code}</div>
+                    </div>
+                `;
+            });
+
+            submissionsList.innerHTML = html;
+        }
+
+        function deleteSubmission(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette soumission ?')) {
+                submissions = submissions.filter(sub => sub.id !== id);
+                localStorage.setItem('submissions', JSON.stringify(submissions));displaySubmissions();
+           }
+       }
+
+       async function exportToPDFAndGitHub() {
+           if (submissions.length === 0) {
+               alert('Aucune soumission à exporter.');
+               return;
+           }
+
+           const exportButton = document.getElementById('exportPdfButton');
+           const originalText = exportButton.textContent;
+           exportButton.textContent = '⏳ Génération en cours...';
+           exportButton.disabled = true;
+
+           try {
+               const healthResponse = await fetch('/api/health');
+               if (!healthResponse.ok) {
+                   throw new Error('Serveur non disponible. Assurez-vous que le serveur Node.js est démarré.');
+               }
+
+               const response = await fetch('/api/generate-pdf', {
+                   method: 'POST',
+                   headers: {
+                       'Content-Type': 'application/json',
+                   },
+                   body: JSON.stringify({ submissions: submissions })
+               });
+
+               const result = await response.json();
+
+               if (result.success) {
+                   alert(`✅ PDF généré et envoyé sur GitHub !\n��� ${result.fileName}\n��� ${result.submissionsCount} soumissions`);
+                   
+                   if (confirm('��� Voulez-vous aussi télécharger le PDF ?')) {
+                       const downloadLink = document.createElement('a');
+                       downloadLink.href = `/api/download-pdf/${result.fileName}`;
+                       downloadLink.download = result.fileName;
+                       downloadLink.click();
+                   }
+               } else {
+                   alert('❌ Erreur: ' + result.error);
+               }
+           } catch (error) {
+               if (error.message.includes('serveur non disponible')) {
+                   alert(`❌ Serveur non disponible!\n\n1. Démarrez le serveur: npm start\n2. Vérifiez http://localhost:3000\n3. Rechargez la page`);
+               } else {
+                   alert('❌ Erreur: ' + error.message);
+               }
+           } finally {
+               exportButton.textContent = originalText;
+               exportButton.disabled = false;
+           }
+       }
+
+       function exportSubmissions() {
+           if (submissions.length === 0) {
+               alert('Aucune soumission à exporter.');
+               return;
+           }
+
+           let csvContent = "Prénom,Nom,Exercice,Date,Code\n";
+           submissions.forEach(sub => {
+               const code = sub.code.replace(/"/g, '""').replace(/\n/g, '\\n');
+               csvContent += `"${sub.firstName}","${sub.lastName}","${sub.exerciseTitle}","${sub.timestamp}","${code}"\n`;
+           });
+
+           const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+           const link = document.createElement('a');
+           const url = URL.createObjectURL(blob);
+           link.setAttribute('href', url);
+           link.setAttribute('download', `soumissions_go_${new Date().toISOString().split('T')[0]}.csv`);
+           link.style.visibility = 'hidden';
+           document.body.appendChild(link);
+           link.click();
+           document.body.removeChild(link);
+           alert(`✅ CSV téléchargé avec ${submissions.length} soumissions !`);
+       }
+   </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.env
+pdfs/
+logs/
+.DS_Store
+*.tmp
